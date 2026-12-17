@@ -73,7 +73,7 @@ function render(){
   if(!players.length){cast.innerHTML='<div id="empty">Belum ada karyawan.<br>Komentar !masuk ya!</div>'}
   else{if(!displayNames.length)refreshDisplay();cast.innerHTML=displayNames.map(n=>find(n)).filter(Boolean).map((p,i)=>{
     p.x=1+(i%5)*19.6;const row=Math.floor(i/5);
-    return `<div class="char${p.working?' working':''}" data-name="${p.name}" style="left:${p.x}%;bottom:${row?178:6}px;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="monitor">🪑🖥️</div><div class="desk"></div><div class="plate" style="margin-top:28px">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}% 😴${p.ngantuk??100}%</div></div>`}).join('');
+    return `<div class="char${p.working?' working':''}" data-name="${p.name}" style="left:${p.x}%;bottom:${row?178:6}px;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="monitor">🪑🖥️</div><div class="desk"></div><div class="plate" style="margin-top:28px">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}% 😴${p.ngantuk??100}%</div></div>`}).join('')}
   $('count').textContent=players.length;
   const top=[...players].sort((a,b)=>b.respect-a.respect)[0];
   $('top').textContent=top?top.name+' '+top.respect+'⭐':'—';
