@@ -9,15 +9,20 @@ h1{text-align:center;font-size:54px;letter-spacing:4px;color:#facc15;margin-top:
 #sub{text-align:center;font-weight:800;background:#0008;width:max-content;max-width:92%;margin:6px auto;padding:6px 16px;border-radius:99px}
 #banner{position:absolute;left:5%;right:5%;top:19%;background:#fff;color:#14141f;border-radius:16px;padding:12px;text-align:center;font-weight:800;font-size:17px;opacity:0;transition:.3s;z-index:6}
 #banner.show{opacity:1}#banner small{display:block;color:#b45309;margin-top:3px}
-#office{position:absolute;left:4%;right:4%;top:34%;background:#f8fafc;border-radius:18px;padding:14px 10px 8px;color:#14141f;text-align:center}
+#office{position:absolute;left:4%;right:4%;top:30%;border-radius:18px;padding:12px 10px 0;color:#14141f;text-align:center;overflow:hidden;background:linear-gradient(#dbeafe 0 62%,#b45309 62% 64%,#d97706 64%);box-shadow:inset 0 0 0 4px #92400e,0 10px 30px rgba(0,0,0,.4)}
+#office .decor{position:absolute;font-size:30px;z-index:0}
+.desk{width:74px;height:14px;background:#92400e;border-radius:4px;margin:0 auto;position:relative}
+.desk:before,.desk:after{content:'';position:absolute;top:14px;width:8px;height:26px;background:#78350f}
+.desk:before{left:6px}.desk:after{right:6px}
+.monitor{font-size:22px;line-height:1;margin-top:-8px}
 #office b{font-size:20px;letter-spacing:2px}
-#cast{position:relative;min-height:190px}
+#cast{position:relative;min-height:230px;z-index:1}
 .bubble{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #cbd5e1;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap;color:#334155}
 .char{position:absolute;bottom:6px;width:19%;text-align:center;transition:left 2.4s ease-in-out;animation:bob .55s infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
-.head{width:52px;height:52px;border-radius:50%;margin:auto;position:relative}
+.head{width:40px;height:40px;border-radius:50%;margin:auto;position:relative}
 .cap{position:absolute;top:-6px;left:6px;right:6px;height:20px;border-radius:99px 99px 0 0;background:#2563eb}
-.body{width:58px;height:58px;border-radius:16px;margin:2px auto;background:#2563eb}
+.body{width:44px;height:44px;border-radius:16px;margin:2px auto;background:#2563eb}
 .plate{font-weight:900;font-size:13px;word-break:break-all}
 .stats{font-size:12px;font-weight:800;color:#b45309}
 #empty{color:#64748b;font-weight:800;padding:34px 0}
@@ -31,7 +36,7 @@ h1{text-align:center;font-size:54px;letter-spacing:4px;color:#facc15;margin-top:
 <h1>🏢 KANTOR</h1>
 <div id="sub">Komentar <b>!masuk</b> buat jadi karyawan</div>
 <div id="banner"></div>
-<div id="office"><b>🏢 KANTOR KITA 🏢</b><div id="cast"><div id="empty">Belum ada karyawan.<br>Komentar !masuk ya!</div></div></div>
+<div id="office"><span class="decor" style="left:10px;top:34px">🪟</span><span class="decor" style="right:10px;top:34px">🪟</span><span class="decor" style="left:44%;top:30px">🕐</span><span class="decor" style="left:8px;bottom:52px">🪴</span><span class="decor" style="right:8px;bottom:52px">🪴</span><b>🏢 KANTOR KITA 🏢</b><div id="cast"><div id="empty">Belum ada karyawan.<br>Komentar !masuk ya!</div></div></div>
 <div id="tutorial"></div>
 <div id="foot"><span>🏆 <b id="top">—</b></span><span>👥 <b id="count">0</b> karyawan</span></div>
 <script>/* mqtt.js 5.10.1 (MIT) */
@@ -62,7 +67,7 @@ function render(){
   if(!players.length){cast.innerHTML='<div id="empty">Belum ada karyawan.<br>Komentar !masuk ya!</div>'}
   else cast.innerHTML=players.slice(-5).map((p,i)=>{
     if(p.x===undefined)p.x=4+i*19;
-    return `<div class="char" data-name="${p.name}" style="left:${p.x}%;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="plate">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}% 😴${p.ngantuk??100}%</div></div>`}).join('');
+    return `<div class="char" data-name="${p.name}" style="left:${p.x}%;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="monitor">🖥️</div><div class="desk"></div><div class="plate" style="margin-top:28px">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}% 😴${p.ngantuk??100}%</div></div>`}).join('');
   $('count').textContent=players.length;
   const top=[...players].sort((a,b)=>b.respect-a.respect)[0];
   $('top').textContent=top?top.name+' '+top.respect+'⭐':'—';
