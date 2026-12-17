@@ -91,20 +91,22 @@ function act(name,kind){
     if(p.money<5){banner('💸 Uang '+name+' kurang buat minum','Butuh 💵5 · kerja dulu ya')}
     else{p.money-=5;p.haus=100;p.say='🥤 minum dulu';banner('🥤 '+name+' beli minum','Bayar 💵5 dari gaji · segar lagi')}
   }else if(kind==='tidur'){
-    p.ngantuk=100;p.say='😴 tidur dulu...';banner('😴 '+name+' tidur sebentar','Bangun segar lagi, siap kerja');
+    p.ngantuk=100;p.lastAct='tidur';p.say='😴 tidur dulu...';banner('😴 '+name+' tidur sebentar','Bangun segar lagi, siap kerja');
   }else if(p.lapar<=0||p.haus<=0||p.ngantuk<=0){
     banner('😵 '+name+(p.lapar<=0?' kelaparan!':p.haus<=0?' kehausan!':' ngantuk berat!'),'Komentar !makan / !minum / !tidur / !kopi dulu, baru bisa kerja');
+  }else if(kind==='lembur'&&p.lastAct==='lembur'){
+    banner('🥵 '+name+' capek, baru saja lembur','Tidak bisa lembur 2x berturut-turut · kerja biasa, ngopi, atau tidur dulu');
   }else if(kind==='lembur'&&p.ngantuk<50){
     banner('😴 '+name+' terlalu ngantuk buat lembur','Ngopi cuma nambah sepertiga — mau tidak mau harus !tidur dulu');
   }else if(kind==='kerja'){
     p.ngantuk=Math.max(0,p.ngantuk-15);p.lapar=Math.max(0,p.lapar-8);p.haus=Math.max(0,p.haus-10);
     const gaji=20+Math.floor(Math.random()*31);p.money+=gaji;p.respect+=10;kas+=gaji;
-    banner('💻 '+name+' selesai kerja!','Dapat gaji 💵'+gaji+' · +10⭐');
+    p.lastAct='kerja';banner('💻 '+name+' selesai kerja!','Dapat gaji 💵'+gaji+' · +10⭐');
   }else if(kind==='lembur'){
     p.ngantuk=Math.max(0,p.ngantuk-50);p.lapar=Math.max(0,p.lapar-30);p.haus=Math.max(0,p.haus-35);
     if(Math.random()<0.3){p.respect+=5;banner('😴 '+name+' ketiduran saat lembur','Capek banget · +5⭐')}
     else{const gaji=50+Math.floor(Math.random()*51);p.money+=gaji;p.respect+=18;kas+=gaji;
-      banner('🌙 '+name+' lembur beres!','Bonus lembur 💵'+gaji+' · +18⭐')}
+      p.lastAct='lembur';banner('🌙 '+name+' lembur beres!','Bonus lembur 💵'+gaji+' · +18⭐')}
   }else if(kind==='kopi'){
     if(p.money<5){banner('💸 Uang '+name+' kurang buat kopi','Butuh 💵5 · kerja dulu ya')}
     else{p.money-=5;p.ngantuk=Math.min(100,p.ngantuk+33);p.say='☕ ngopi dulu';p.respect+=3;
