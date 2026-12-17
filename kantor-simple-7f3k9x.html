@@ -102,8 +102,8 @@ function act(name,kind){
       banner('🌙 '+name+' lembur beres!','Bonus lembur 💵'+gaji+' · +18⭐')}
   }else if(kind==='kopi'){
     if(p.money<5){banner('💸 Uang '+name+' kurang buat kopi','Butuh 💵5 · kerja dulu ya')}
-    else{p.money-=5;p.ngantuk=100;p.say='☕ ngopi dulu';p.respect+=3;
-      banner('☕ '+name+' ngopi','Bayar 💵5 dari gaji · melek lagi, siap lembur');}
+    else{p.money-=5;p.ngantuk=Math.min(100,p.ngantuk+33);p.say='☕ ngopi dulu';p.respect+=3;
+      banner('☕ '+name+' ngopi','Bayar 💵5 · ngantuk berkurang sepertiga, sekarang '+p.ngantuk+'%');}
   }
   save();render();
 }
