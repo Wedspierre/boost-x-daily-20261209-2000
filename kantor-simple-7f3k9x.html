@@ -58,7 +58,12 @@ const ROOM='2a8df65dfede96f915aaf726';
 const $=id=>document.getElementById(id);
 const SKIN=['#f2c79b','#e0a878','#c68642','#8d5524','#ffdbac'];
 const VEST=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c'];
-let players=[],kas=0,displayStart=0;
+let players=[],kas=0,actorName=null,displayNames=[];
+function refreshDisplay(){
+  const actor=players.find(x=>x.name===actorName);
+  const rest=players.filter(x=>x!==actor).sort(()=>Math.random()-0.5);
+  displayNames=(actor?[actor]:[]).concat(rest).slice(0,10).map(x=>x.name);
+}
 try{const d=JSON.parse(localStorage.getItem('kantor-simple'));if(d){players=d.players||[];kas=d.kas||0}}catch(e){}
 const clean=n=>(n||'').replace(/[@<>{}]/g,'').trim().slice(0,16);
 function save(){try{localStorage.setItem('kantor-simple',JSON.stringify({players,kas}))}catch(e){}}
@@ -66,7 +71,7 @@ function banner(main,sub){const b=$('banner');b.innerHTML=main+(sub?'<small>'+su
 function render(){
   const cast=$('cast');
   if(!players.length){cast.innerHTML='<div id="empty">Belum ada karyawan.<br>Komentar !masuk ya!</div>'}
-  else cast.innerHTML=Array.from({length:Math.min(10,players.length)},(_,k)=>players[(displayStart+k)%players.length]).map((p,i)=>{
+  else{if(!displayNames.length)refreshDisplay();cast.innerHTML=displayNames.map(n=>find(n)).filter(Boolean).map((p,i)=>{
     p.x=1+(i%5)*19.6;const row=Math.floor(i/5);
     return `<div class="char${p.working?' working':''}" data-name="${p.name}" style="left:${p.x}%;bottom:${row?178:6}px;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="monitor">🪑🖥️</div><div class="desk"></div><div class="plate" style="margin-top:28px">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}% 😴${p.ngantuk??100}%</div></div>`}).join('');
   $('count').textContent=players.length;
@@ -79,7 +84,7 @@ function join(name){
   if(find(name)){banner('👋 '+name+' sudah di kantor','Komentar !kerja buat dapat gaji');return}
   const used=new Set(players.map(x=>x.slot));let slot=0;while(used.has(slot))slot++;
   players.push({name,slot,money:50,respect:0,lapar:100,haus:100,ngantuk:100,skin:SKIN[players.length%5],vest:VEST[players.length%5]});
-  banner('🎉 '+name+' masuk kantor!','Selamat bekerja! Komentar !kerja');
+  actorName=name;refreshDisplay();banner('🎉 '+name+' masuk kantor!','Selamat bekerja! Komentar !kerja');
   save();render();
 }
 function act(name,kind){
@@ -114,7 +119,7 @@ function act(name,kind){
     else{p.money-=5;p.ngantuk=Math.min(100,p.ngantuk+33);p.say='☕ ngopi dulu';p.respect+=3;
       banner('☕ '+name+' ngopi','Bayar 💵5 · ngantuk berkurang sepertiga, sekarang '+p.ngantuk+'%');}
   }
-  displayStart=players.indexOf(p);
+  actorName=p.name;refreshDisplay();
   if(kind==='kerja'||kind==='lembur'){p.say=SAYS[Math.floor(Math.random()*SAYS.length)];p.working=true;setTimeout(()=>{p.working=false;render()},1900)}
   save();render();
 }
@@ -145,7 +150,7 @@ const TUT=['👋 Komentar <b>!masuk</b> buat jadi karyawan',
 '🏆 Karyawan paling rajin jadi karyawan terbaik!'];
 let ti=0;const tut=$('tutorial');
 tut.innerHTML='🎓 CARA MAIN: '+TUT[0];ti=1;
-setInterval(()=>{if(players.length>10){displayStart=(displayStart+10)%players.length;render()}},20000);
+setInterval(()=>{if(players.length>10){refreshDisplay();render()}},20000);
 setInterval(()=>{tut.style.opacity=0;setTimeout(()=>{tut.innerHTML='🎓 CARA MAIN: '+TUT[ti%TUT.length];ti++;tut.style.opacity=1},300)},5000);
 const SAYS=['💻 ngerjain tugas','☕ kopi dulu','📧 balas email','😴 ngantuk...','📊 bikin laporan','🤔 mikir keras','🎧 dengerin musik','📞 telepon klien','🍜 lapar...','💪 semangat!','🖨️ ngeprint','😄 ketawa sendiri'];
 setInterval(()=>{
