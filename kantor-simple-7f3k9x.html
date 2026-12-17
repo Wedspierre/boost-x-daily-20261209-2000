@@ -92,11 +92,11 @@ function act(name,kind){
   }else if(kind==='lembur'&&p.ngantuk<40){
     banner('😴 '+name+' terlalu ngantuk buat lembur','Pilih: !kopi biar melek, atau !tidur dulu');
   }else if(kind==='kerja'){
-    p.ngantuk=Math.max(0,p.ngantuk-15);
+    p.ngantuk=Math.max(0,p.ngantuk-15);p.lapar=Math.max(0,p.lapar-8);p.haus=Math.max(0,p.haus-10);
     const gaji=20+Math.floor(Math.random()*31);p.money+=gaji;p.respect+=10;kas+=gaji;
     banner('💻 '+name+' selesai kerja!','Dapat gaji 💵'+gaji+' · +10⭐');
   }else if(kind==='lembur'){
-    p.ngantuk=Math.max(0,p.ngantuk-35);
+    p.ngantuk=Math.max(0,p.ngantuk-35);p.lapar=Math.max(0,p.lapar-20);p.haus=Math.max(0,p.haus-25);
     if(Math.random()<0.3){p.respect+=5;banner('😴 '+name+' ketiduran saat lembur','Capek banget · +5⭐')}
     else{const gaji=50+Math.floor(Math.random()*51);p.money+=gaji;p.respect+=18;kas+=gaji;
       banner('🌙 '+name+' lembur beres!','Bonus lembur 💵'+gaji+' · +18⭐')}
@@ -139,7 +139,7 @@ const SAYS=['💻 ngerjain tugas','☕ kopi dulu','📧 balas email','😴 ngant
 setInterval(()=>{
   if(!players.length)return;
   players.forEach(p=>{
-    p.lapar=Math.max(0,(p.lapar??100)-2);p.haus=Math.max(0,(p.haus??100)-3);
+    
     if(p.lapar<30)p.say='🍗 lapar...';else if(p.haus<30)p.say='💧 haus...';else if(p.ngantuk<30)p.say='😴 ngantuk...';
     p.x=Math.max(1,Math.min(80,(p.x??40)+(Math.random()*36-18)));
     if(Math.random()<0.6)p.say=SAYS[Math.floor(Math.random()*SAYS.length)];
