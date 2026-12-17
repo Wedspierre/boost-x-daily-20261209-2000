@@ -86,6 +86,7 @@
   button:active{transform:scale(.97)}
   #panel select{width:100%;padding:10px;border-radius:10px;border:1px solid #2a3357;background:#0b0e17;color:#fff;font-size:14px;margin-top:8px}
   .char .stats{font-size:9.5px;font-weight:800;color:#a7f3d0;text-shadow:0 1px 2px #000;white-space:nowrap}
+  #tutorial{position:absolute;left:3.5%;right:3.5%;bottom:15.5%;z-index:5;background:#facc15;color:#14141f;border-radius:14px;padding:9px 12px;font-size:14px;font-weight:900;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.45);transition:opacity .3s}
   #faction{position:absolute;left:3.5%;right:3.5%;bottom:8.2%;z-index:5;background:#000000a8;border-radius:14px;padding:7px 12px;font-size:12px;font-weight:900}
   #faction .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin-top:5px;background:#1e3a8a}
   #faction .bad{background:linear-gradient(90deg,#dc2626,#7f1d1d);transition:width .6s}
@@ -130,6 +131,7 @@
   <div id="ladder"><b>😇 GOOD SIDE</b><br>⚖️ Hakim 💼 Pengacara<br>🚔 Polisi<br><b>😈 BAD SIDE</b><br>🥷 Geng/MC<br><b>🍜 NETRAL</b><br>🍜 Restoran ⛏️ Tambang<br>🔨 Crafting</div>
   <div id="queue"><b>ANTREAN</b><div id="queueList">—</div></div>
   <div id="banner"></div>
+  <div id="tutorial"></div>
   <div id="cast"></div>
   <div id="faction"><div class="lbl"><span>😈 BAD SIDE <b id="badScore">0</b></span><span>🏛️ Kas 💵<b id="kas">200</b> · 🛡️ Aman <b id="aman">70</b>%</span><span><b id="goodScore">0</b> GOOD SIDE 😇</span></div>
   <div class="lbl" style="margin-top:4px"><span>🏪 Toko Senjata</span><span>🔫 <b id="stokSenjata">0</b> · 🦺 <b id="stokArmor">0</b></span></div>
@@ -521,6 +523,16 @@ function handleEvent(ev){
   else if(ev.type==='follow')banner('❤️ '+clean(ev.user)+' follow!','Komentar !masuk geng/polisi/hakim/pengacara/restoran/penambang/crafting');
   else if(ev.type==='share')banner('🔗 '+clean(ev.user)+' share live ini!','Makasih sudah bantu ramein kota');
 }
+const TUTORIAL=[
+'👋 Baru datang? Komentar <b>!masuk geng</b> / polisi / hakim / pengacara / restoran / penambang / crafting',
+'🥷 Geng: <b>!curi</b> → <b>!jual</b> → <b>!pasukan</b> · !rampok · !begal · !paket',
+'🚔 Polisi <b>!razia</b> · ⚖️ Hakim <b>!sidang</b> · 💼 Pengacara <b>!bela</b>',
+'🍜 Restoran <b>!masak</b> · ⛏️ Penambang <b>!tambang</b> → <b>!jualbijih</b>',
+'🔨 Crafting <b>!craft</b> / <b>!craftarmor</b> → <b>!jualsenjata</b> · beli di toko: !belisenjata !beliarmor',
+'⚔️ <b>!perang</b> polisi vs geng / geng vs geng · 🎁 Gift juga berefek di kota!'];
+let tutIdx=0;const tutEl=document.getElementById('tutorial');
+function tutShow(){tutEl.style.opacity=0;setTimeout(()=>{tutEl.innerHTML='🎓 CARA MAIN: '+TUTORIAL[tutIdx%TUTORIAL.length];tutIdx++;tutEl.style.opacity=1},300)}
+tutEl.innerHTML='🎓 CARA MAIN: '+TUTORIAL[0];tutIdx=1;setInterval(tutShow,6000);
 setInterval(()=>{if(players.length>=2)eventCity()},5*60*1000);
 (function connectMQTT(){
   const tag=document.getElementById('previewTag');
