@@ -89,14 +89,14 @@ function act(name,kind){
     p.ngantuk=100;p.say='😴 tidur dulu...';banner('😴 '+name+' tidur sebentar','Bangun segar lagi, siap kerja');
   }else if(p.lapar<=0||p.haus<=0||p.ngantuk<=0){
     banner('😵 '+name+(p.lapar<=0?' kelaparan!':p.haus<=0?' kehausan!':' ngantuk berat!'),'Komentar !makan / !minum / !tidur / !kopi dulu, baru bisa kerja');
-  }else if(kind==='lembur'&&p.ngantuk<40){
-    banner('😴 '+name+' terlalu ngantuk buat lembur','Pilih: !kopi biar melek, atau !tidur dulu');
+  }else if(kind==='lembur'&&p.ngantuk<50){
+    banner('😴 '+name+' terlalu ngantuk buat lembur','Ngopi cuma nambah sepertiga — mau tidak mau harus !tidur dulu');
   }else if(kind==='kerja'){
     p.ngantuk=Math.max(0,p.ngantuk-15);p.lapar=Math.max(0,p.lapar-8);p.haus=Math.max(0,p.haus-10);
     const gaji=20+Math.floor(Math.random()*31);p.money+=gaji;p.respect+=10;kas+=gaji;
     banner('💻 '+name+' selesai kerja!','Dapat gaji 💵'+gaji+' · +10⭐');
   }else if(kind==='lembur'){
-    p.ngantuk=Math.max(0,p.ngantuk-35);p.lapar=Math.max(0,p.lapar-20);p.haus=Math.max(0,p.haus-25);
+    p.ngantuk=Math.max(0,p.ngantuk-50);p.lapar=Math.max(0,p.lapar-30);p.haus=Math.max(0,p.haus-35);
     if(Math.random()<0.3){p.respect+=5;banner('😴 '+name+' ketiduran saat lembur','Capek banget · +5⭐')}
     else{const gaji=50+Math.floor(Math.random()*51);p.money+=gaji;p.respect+=18;kas+=gaji;
       banner('🌙 '+name+' lembur beres!','Bonus lembur 💵'+gaji+' · +18⭐')}
