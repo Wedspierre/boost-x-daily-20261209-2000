@@ -16,9 +16,9 @@ h1{text-align:center;font-size:54px;letter-spacing:4px;color:#facc15;margin-top:
 .desk:before{left:6px}.desk:after{right:6px}
 .monitor{font-size:22px;line-height:1;margin-top:-8px}
 #office b{font-size:20px;letter-spacing:2px}
-#cast{position:relative;min-height:230px;z-index:1}
+#cast{position:relative;min-height:340px;z-index:1}
 .bubble{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #cbd5e1;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap;color:#334155}
-.char{position:absolute;bottom:6px;width:19%;text-align:center;transition:left 2.4s ease-in-out}
+.char{position:absolute;width:19%;text-align:center;transition:left 2.4s ease-in-out}
 .char.working{animation:bob .3s 6 alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
 .head{width:40px;height:40px;border-radius:50%;margin:auto;position:relative}
@@ -66,9 +66,10 @@ function banner(main,sub){const b=$('banner');b.innerHTML=main+(sub?'<small>'+su
 function render(){
   const cast=$('cast');
   if(!players.length){cast.innerHTML='<div id="empty">Belum ada karyawan.<br>Komentar !masuk ya!</div>'}
-  else cast.innerHTML=players.slice(-5).map((p,i)=>{
-    if(p.x===undefined)p.x=4+i*19;
-    return `<div class="char${p.working?' working':''}" data-name="${p.name}" style="left:${p.x}%;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="monitor">🪑🖥️</div><div class="desk"></div><div class="plate" style="margin-top:28px">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}% 😴${p.ngantuk??100}%</div></div>`}).join('');
+  else cast.innerHTML=players.slice(0,10).map((p,i)=>{
+    if(p.slot===undefined)p.slot=i;
+    p.x=1+(p.slot%5)*19.6;const row=Math.floor(p.slot/5);
+    return `<div class="char${p.working?' working':''}" data-name="${p.name}" style="left:${p.x}%;bottom:${row?178:6}px;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="monitor">🪑🖥️</div><div class="desk"></div><div class="plate" style="margin-top:28px">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}% 😴${p.ngantuk??100}%</div></div>`}).join('');
   $('count').textContent=players.length;
   const top=[...players].sort((a,b)=>b.respect-a.respect)[0];
   $('top').textContent=top?top.name+' '+top.respect+'⭐':'—';
@@ -77,7 +78,8 @@ function find(name){return players.find(x=>x.name.toLowerCase()===name.toLowerCa
 function join(name){
   name=clean(name);if(!name)return;
   if(find(name)){banner('👋 '+name+' sudah di kantor','Komentar !kerja buat dapat gaji');return}
-  players.push({name,money:50,respect:0,lapar:100,haus:100,ngantuk:100,skin:SKIN[players.length%5],vest:VEST[players.length%5]});
+  const used=new Set(players.map(x=>x.slot));let slot=0;while(used.has(slot))slot++;
+  players.push({name,slot,money:50,respect:0,lapar:100,haus:100,ngantuk:100,skin:SKIN[players.length%5],vest:VEST[players.length%5]});
   banner('🎉 '+name+' masuk kantor!','Selamat bekerja! Komentar !kerja');
   save();render();
 }
@@ -113,7 +115,7 @@ function act(name,kind){
     else{p.money-=5;p.ngantuk=Math.min(100,p.ngantuk+33);p.say='☕ ngopi dulu';p.respect+=3;
       banner('☕ '+name+' ngopi','Bayar 💵5 · ngantuk berkurang sepertiga, sekarang '+p.ngantuk+'%');}
   }
-  if(kind==='kerja'||kind==='lembur'){p.x=Math.max(1,Math.min(80,(p.x??40)+(Math.random()*30-15)));p.say=SAYS[Math.floor(Math.random()*SAYS.length)];p.working=true;setTimeout(()=>{p.working=false;render()},1900)}
+  if(kind==='kerja'||kind==='lembur'){p.say=SAYS[Math.floor(Math.random()*SAYS.length)];p.working=true;setTimeout(()=>{p.working=false;render()},1900)}
   save();render();
 }
 function handleComment(name,text){
