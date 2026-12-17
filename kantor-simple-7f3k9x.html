@@ -101,9 +101,9 @@ function act(name,kind){
     else{const gaji=50+Math.floor(Math.random()*51);p.money+=gaji;p.respect+=18;kas+=gaji;
       banner('🌙 '+name+' lembur beres!','Bonus lembur 💵'+gaji+' · +18⭐')}
   }else if(kind==='kopi'){
-    p.ngantuk=100;p.say='☕ ngopi dulu';
-    players.forEach(x=>{x.respect+=3;x.ngantuk=Math.min(100,(x.ngantuk??100)+30)});p.respect+=7;
-    banner('☕ '+name+' traktir kopi sekantor!','Semua semangat · semua +3⭐');
+    if(p.money<5){banner('💸 Uang '+name+' kurang buat kopi','Butuh 💵5 · kerja dulu ya')}
+    else{p.money-=5;p.ngantuk=100;p.say='☕ ngopi dulu';p.respect+=3;
+      banner('☕ '+name+' ngopi','Bayar 💵5 dari gaji · melek lagi, siap lembur');}
   }
   save();render();
 }
@@ -128,7 +128,7 @@ function handleGift(name,gift){
 }
 const TUT=['👋 Komentar <b>!masuk</b> buat jadi karyawan',
 '💻 Komentar <b>!kerja</b> buat dapat gaji',
-'🌙 <b>!lembur</b> gaji lebih besar · ☕ <b>!kopi</b> traktir sekantor',
+'🌙 <b>!lembur</b> gaji lebih besar · ☕ <b>!kopi</b> 💵5 biar melek',
 '🍗 Lapar? <b>!makan</b> 💵15 · 💧 Haus? <b>!minum</b> 💵5 — pakai gaji kamu',
 '😴 Ngantuk? <b>!tidur</b> sebentar atau <b>!kopi</b> biar melek lagi',
 '🏆 Karyawan paling rajin jadi karyawan terbaik!'];
