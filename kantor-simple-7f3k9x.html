@@ -63,7 +63,7 @@ function render(){
   if(!players.length){cast.innerHTML='<div id="empty">Belum ada karyawan.<br>Komentar !masuk ya!</div>'}
   else cast.innerHTML=players.slice(-5).map((p,i)=>{
     if(p.x===undefined)p.x=4+i*19;
-    return `<div class="char" data-name="${p.name}" style="left:${p.x}%;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="plate">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐</div></div>`}).join('');
+    return `<div class="char" data-name="${p.name}" style="left:${p.x}%;animation-delay:${i*.18}s"><div class="bubble">${p.say||'💻 ngerjain tugas'}</div><div class="head" style="background:${p.skin}"><div class="cap" style="background:${p.vest}"></div></div><div class="body" style="background:${p.vest}"></div><div class="plate">💻 ${p.name}</div><div class="stats">💵${p.money} · ${p.respect}⭐<br>🍗${p.lapar??100}% 💧${p.haus??100}%</div></div>`}).join('');
   $('kas').textContent=kas;$('fill').style.width=Math.min(100,kas/10)+'%';
   $('count').textContent=players.length;
   const top=[...players].sort((a,b)=>b.respect-a.respect)[0];
@@ -73,14 +73,23 @@ function find(name){return players.find(x=>x.name.toLowerCase()===name.toLowerCa
 function join(name){
   name=clean(name);if(!name)return;
   if(find(name)){banner('👋 '+name+' sudah di kantor','Komentar !kerja buat dapat gaji');return}
-  players.push({name,money:0,respect:0,skin:SKIN[players.length%5],vest:VEST[players.length%5]});
+  players.push({name,money:50,respect:0,lapar:100,haus:100,skin:SKIN[players.length%5],vest:VEST[players.length%5]});
   banner('🎉 '+name+' masuk kantor!','Selamat bekerja! Komentar !kerja');
   save();render();
 }
 function act(name,kind){
   name=clean(name);const p=find(name);
   if(!p){banner('👋 '+name+', masuk dulu ya','Komentar !masuk');return}
-  if(kind==='kerja'){
+  p.lapar=p.lapar??100;p.haus=p.haus??100;
+  if(kind==='makan'){
+    if(p.money<15){banner('💸 Uang '+name+' kurang buat makan','Butuh 💵15 · kerja dulu ya')}
+    else{p.money-=15;p.lapar=100;p.say='🍜 makan dulu';banner('🍜 '+name+' beli makan','Bayar 💵15 dari gaji · kenyang lagi')}
+  }else if(kind==='minum'){
+    if(p.money<5){banner('💸 Uang '+name+' kurang buat minum','Butuh 💵5 · kerja dulu ya')}
+    else{p.money-=5;p.haus=100;p.say='🥤 minum dulu';banner('🥤 '+name+' beli minum','Bayar 💵5 dari gaji · segar lagi')}
+  }else if(p.lapar<=0||p.haus<=0){
+    banner('😵 '+name+(p.lapar<=0?' kelaparan!':' kehausan!'),'Komentar !makan / !minum dulu, baru bisa kerja');
+  }else if(kind==='kerja'){
     const gaji=20+Math.floor(Math.random()*31);p.money+=gaji;p.respect+=10;kas+=gaji;
     banner('💻 '+name+' selesai kerja!','Dapat gaji 💵'+gaji+' · +10⭐');
   }else if(kind==='lembur'){
@@ -100,6 +109,8 @@ function handleComment(name,text){
   if(t.startsWith('!kerja'))return act(name,'kerja');
   if(t.startsWith('!lembur'))return act(name,'lembur');
   if(t.startsWith('!kopi'))return act(name,'kopi');
+  if(t.startsWith('!makan'))return act(name,'makan');
+  if(t.startsWith('!minum'))return act(name,'minum');
 }
 function handleGift(name,gift){
   const g=(gift||'').toLowerCase();const p=find(clean(name));
@@ -113,6 +124,7 @@ function handleGift(name,gift){
 const TUT=['👋 Komentar <b>!masuk</b> buat jadi karyawan',
 '💻 Komentar <b>!kerja</b> buat dapat gaji',
 '🌙 <b>!lembur</b> gaji lebih besar · ☕ <b>!kopi</b> traktir sekantor',
+'🍗 Lapar? <b>!makan</b> 💵15 · 💧 Haus? <b>!minum</b> 💵5 — pakai gaji kamu',
 '🎯 Kerja bareng sampai target perusahaan 💵1000 tercapai!'];
 let ti=0;const tut=$('tutorial');
 tut.innerHTML='🎓 CARA MAIN: '+TUT[0];ti=1;
@@ -121,6 +133,8 @@ const SAYS=['💻 ngerjain tugas','☕ kopi dulu','📧 balas email','😴 ngant
 setInterval(()=>{
   if(!players.length)return;
   players.forEach(p=>{
+    p.lapar=Math.max(0,(p.lapar??100)-2);p.haus=Math.max(0,(p.haus??100)-3);
+    if(p.lapar<30)p.say='🍗 lapar...';else if(p.haus<30)p.say='💧 haus...';
     p.x=Math.max(1,Math.min(80,(p.x??40)+(Math.random()*36-18)));
     if(Math.random()<0.6)p.say=SAYS[Math.floor(Math.random()*SAYS.length)];
   });
